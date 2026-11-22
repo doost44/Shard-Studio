@@ -88,7 +88,7 @@ if (BENCH) {
 } else if (PROOF) {
   fs.mkdirSync(proofDir, { recursive: true });
   for (const s of samples) {
-    for (const fx of ['blank', 'grey', 'gradient', 'face']) {
+    for (const fx of ['photo', 'face', 'gradient', 'blank']) {
       // rendered at full size, saved as half-size JPEGs to keep the repo small
       const r = await page.evaluate(([d, o]) => window.shard.renderDoc(d, o), [s.doc, { fixture: fx, type: 'image/jpeg', scale: 0.5 }]);
       const file = path.join(proofDir, `${s.name}--${fx}.jpg`);

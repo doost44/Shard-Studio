@@ -17,6 +17,9 @@ export const liquify: EffectDef = {
     P.float('anisotropy', 0, 0, 1, { description: 'Stretch the swirls along the angle.' }),
     P.deg('angle', 0),
     P.int('steps', 6, 1, 12, { description: 'Advection steps: more = smoother, longer streaks.' }),
+    P.float('follow', 0, 0, 1, { description: 'Flow along the picture\'s own edges instead of free noise (melts along its shapes).' }),
+    P.px('followRadius', 14, 2, 80, { description: 'How broad a shape the flow follows.' }),
+    P.float('gravity', 0, -1, 1, { description: 'Pull the melt downward (drips) or upward.' }),
   ],
   animated: (v) => v.drift > 0,
   glsl: /* glsl */ `
@@ -27,7 +30,21 @@ vec2 field(vec2 p) {
   float t = u_time * u_drift;
   float a = fbm(q + vec2(t * 0.31, t * 0.17), u_octaves, u_seed);
   float b = fbm(q + vec2(19.1, 7.3) - vec2(t * 0.21, t * 0.29), u_octaves, u_seed + 7919u);
-  return rot2(u_swirl * 1.5708) * vec2(a, b);
+  vec2 v = rot2(u_swirl * 1.5708) * vec2(a, b);
+  if (u_follow > 0.0) {
+    // tangent of the picture's luminance: flow runs along its edges and bands
+    float r = u_followRadius * u_unit;
+    float gx = lum(src(p + vec2(r, 0)).rgb) - lum(src(p - vec2(r, 0)).rgb);
+    float gy = lum(src(p + vec2(0, r)).rgb) - lum(src(p - vec2(0, r)).rgb);
+    vec2 g = vec2(gx, gy);
+    float m = length(g);
+    vec2 t = m > 1e-4 ? vec2(-g.y, g.x) / m : vec2(0);
+    // keep a consistent direction so the flow does not cancel itself
+    if (dot(t, v) < 0.0) t = -t;
+    v = mix(v, t * smoothstep(0.0, 0.08, m) * 1.2 + v * 0.25, u_follow);
+  }
+  v.y += u_gravity * 0.6;
+  return v;
 }
 vec4 effect(vec2 p) {
   vec2 q = p;

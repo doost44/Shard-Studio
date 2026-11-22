@@ -2,8 +2,8 @@
 // synthetic face. (A licensed photo / Charlie's own test face can be added
 // to this list once chosen.)
 
-export type FixtureName = 'blank' | 'grey' | 'gradient' | 'face';
-export const FIXTURES: FixtureName[] = ['blank', 'grey', 'gradient', 'face'];
+export type FixtureName = 'blank' | 'grey' | 'gradient' | 'face' | 'photo';
+export const FIXTURES: FixtureName[] = ['blank', 'grey', 'gradient', 'face', 'photo'];
 
 export function fixture(name: FixtureName, w: number, h: number): OffscreenCanvas | null {
   if (name === 'blank') return null;
@@ -13,15 +13,42 @@ export function fixture(name: FixtureName, w: number, h: number): OffscreenCanva
     const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#202326'); g.addColorStop(1, '#D9D6CC');
     x.fillStyle = g; x.fillRect(0, 0, w, h); return c;
   }
+  if (name === 'photo') return photoish(syntheticFace(c, w, h, false), w, h);
   return syntheticFace(c, w, h);
 }
 
+/** The synthetic face pushed toward a camera frame: a room behind, soft focus,
+ *  uneven window light and sensor noise. Still a stand-in for a real face clip. */
+export function photoish(face: OffscreenCanvas, w: number, h: number) {
+  const out = new OffscreenCanvas(w, h), x = out.getContext('2d')!, u = Math.min(w, h) / 1080;
+  // a room: blurred shelves and a window, so the frame has depth
+  x.fillStyle = '#4a4540'; x.fillRect(0, 0, w, h);
+  x.filter = `blur(${18 * u}px)`;
+  const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#c9c3b5'); g.addColorStop(0.35, '#7d756a'); g.addColorStop(1, '#2e2b28');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 40; i++) { x.fillStyle = `hsl(${20 + r() * 40},${10 + r() * 25}%,${15 + r() * 35}%)`; x.fillRect(w * 0.55 + r() * w * 0.5, r() * h * 0.6, 30 * u + r() * 60 * u, 120 * u + r() * 200 * u); }
+  x.fillStyle = 'rgba(240,236,220,0.8)'; x.fillRect(-40 * u, h * 0.05, w * 0.28, h * 0.32);
+  x.filter = `blur(${1.6 * u}px)`;
+  x.drawImage(face, 0, 0);
+  x.filter = 'none';
+  // window light from the left, falloff to the right
+  const lg = x.createLinearGradient(0, 0, w, 0); lg.addColorStop(0, 'rgba(255,240,220,0.18)'); lg.addColorStop(0.6, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,10,0.35)');
+  x.fillStyle = lg; x.fillRect(0, 0, w, h);
+  const vg = x.createRadialGradient(w / 2, h * 0.42, h * 0.2, w / 2, h / 2, h * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+  x.fillStyle = vg; x.fillRect(0, 0, w, h);
+  const id = x.getImageData(0, 0, w, h), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 22; d[i] += n; d[i + 1] += n * 0.9; d[i + 2] += n * 1.1; }
+  x.putImageData(id, 0, 0);
+  return out;
+}
+
 /** A plain, procedurally drawn head-and-shoulders portrait, used as a stand-in face. */
-export function syntheticFace(c: OffscreenCanvas, w: number, h: number) {
+export function syntheticFace(c: OffscreenCanvas, w: number, h: number, wallOn = true) {
   const x = c.getContext('2d')!, u = Math.min(w, h) / 1080;
   const cx = w / 2, cy = h * 0.4, fw = 260 * u, fh = 340 * u;
   const wall = x.createLinearGradient(0, 0, 0, h); wall.addColorStop(0, '#8C8F8A'); wall.addColorStop(1, '#5E615D');
-  x.fillStyle = wall; x.fillRect(0, 0, w, h);
+  if (wallOn) { x.fillStyle = wall; x.fillRect(0, 0, w, h); }
   // shoulders and shirt
   x.fillStyle = '#C9CDD2';
   x.beginPath(); x.moveTo(cx - 520 * u, h); x.bezierCurveTo(cx - 500 * u, cy + 420 * u, cx - 260 * u, cy + 330 * u, cx, cy + 330 * u);
