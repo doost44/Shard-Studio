@@ -1,0 +1,30 @@
+{
+  "format": "shard-document", "version": 1, "name": "Stretched planes",
+  "width": 1080, "height": 1920, "seed": 101,
+  "background": { "type": "color", "color": "#ECEAE3" },
+  "inputs": { "main": { "kind": "live", "label": "Your picture, clip or webcam" } },
+  "layers": [
+    { "id": "floor", "name": "Floor plane (bottom of the picture)", "type": "source", "input": "main",
+      "effects": [
+        { "id": "p", "effect": "plane", "params": { "quad": [0.1, 0.56, 0.6, 0.5, 1.35, 1.06, -0.45, 1.06], "source": [0, 0.62, 1, 0.38], "edge": "cut" } },
+        { "id": "gaps", "effect": "tear", "params": { "coverage": 0.2, "scale": 300, "stretch": 0.5, "transparent": true } } ] },
+    { "id": "top", "name": "Top plane, torn", "type": "source", "input": "main",
+      "mask": { "shape": "poly", "points": [0, 0, 0.62, 0, 0.6, 0.29, 0.28, 0.33, 0, 0.35], "torn": 22 },
+      "effects": [ { "id": "p", "effect": "plane", "params": { "quad": [-0.05, -0.01, 0.62, 0.05, 0.58, 0.3, -0.05, 0.35], "source": [0, 0, 1, 0.55], "edge": "cut" } } ] },
+    { "id": "main", "name": "Main plane, edge dragged into streaks", "type": "source", "input": "main",
+      "effects": [
+        { "id": "p", "effect": "plane", "params": { "quad": [0.34, 0.17, 0.95, 0.11, 0.86, 0.6, 0.4, 0.53], "source": [0.15, 0.08, 0.75, 0.62], "edge": "cut" } },
+        { "id": "drag", "effect": "stretch", "params": { "at": 0.545, "angle": 108, "length": 0.48, "spanStart": 0.36, "spanEnd": 0.6, "ragged": 0.65, "band": 3, "jitter": 4, "falloff": 0.2 } } ] },
+    { "id": "side", "name": "Side plane", "type": "source", "input": "main",
+      "mask": { "shape": "rect", "x": 0.76, "y": 0.05, "w": 0.3, "h": 0.62, "torn": 18 },
+      "effects": [ { "id": "p", "effect": "plane", "params": { "quad": [0.8, 0.14, 1.08, 0.06, 1.08, 0.66, 0.78, 0.6], "source": [0.55, 0.0, 0.45, 1], "edge": "cut" } } ] },
+    { "id": "feed", "name": "Feed drag", "type": "effect",
+      "effects": [ { "id": "s", "effect": "stretch", "params": { "at": 0.5, "angle": 122, "length": 0.6, "spanStart": 0.0, "spanEnd": 0.5, "ragged": 0.75, "band": 3, "falloff": 0.25, "jitter": 6 } } ] },
+    { "id": "text", "name": "Dense text bleeding off the right edge", "type": "generator", "generator": "textColumn", "opacity": 0.85,
+      "params": { "color": "#06070C", "area": [0.86, 0.47, 0.18, 0.17], "size": 11, "leading": 1.05, "rotation": -5 } },
+    { "id": "finish", "name": "Compression and grain", "type": "effect",
+      "effects": [
+        { "id": "j", "effect": "jpeg", "params": { "quality": 35 }, "amount": 0.5 },
+        { "id": "g", "effect": "grain", "params": { "amount": 0.3, "mute": 0.05 } } ] }
+  ]
+}

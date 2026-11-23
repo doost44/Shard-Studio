@@ -1,0 +1,36 @@
+{
+  "format": "shard-document", "version": 1, "name": "Porcelain glitch",
+  "width": 1080, "height": 1920, "seed": 202,
+  "background": { "type": "color", "color": "#5E6266" },
+  "inputs": { "main": { "kind": "live", "label": "Your picture, clip or webcam" } },
+  "signals": { "progress": 1 },
+  "layers": [
+    { "id": "ground", "name": "Murk (shows only with no input)", "type": "generator", "generator": "murk", "params": { "coverage": 0.35, "scale": 380 } },
+    { "id": "input", "name": "Input", "type": "source", "input": "main", "fit": "cover" },
+    { "id": "head", "name": "Hit 1: the head melts and glazes", "type": "effect",
+      "mask": { "shape": "ellipse", "cx": 0.5, "cy": 0.4, "rx": 0.34, "ry": 0.25, "torn": 26, "feather": 10 },
+      "effects": [
+        { "id": "melt", "effect": "liquify", "params": { "amount": { "ramp": [30, 150] }, "scale": 300, "swirl": 0.35, "follow": 0.75, "followRadius": 18, "gravity": 0.2, "steps": 8 } },
+        { "id": "glaze", "effect": "glaze", "params": { "levels": 5, "keep": 0.1, "wobble": 0.55, "contrast": 1.4 },
+          "mask": { "shape": "combine", "op": "subtract", "masks": [
+            { "shape": "ellipse", "cx": 0.5, "cy": 0.38, "rx": 0.27, "ry": 0.2, "torn": 34 },
+            { "shape": "noise", "scale": 170, "threshold": 0.68, "softness": 0.01 } ] } },
+        { "id": "lines", "effect": "contours", "params": { "levels": 6, "width": 2, "shadowOffset": 2, "smoothing": 3, "wobble": 0.4 } } ] },
+    { "id": "edge", "name": "Hit 2: a saw cut down one side", "type": "effect",
+      "mask": { "shape": "poly", "points": [0.56, 0.12, 0.9, 0.16, 0.86, 0.58, 0.6, 0.52], "torn": 30 },
+      "effects": [ { "id": "saw", "effect": "saw", "params": { "level": 0.42, "tooth": 20, "depth": 16, "width": 4, "broken": 0.4, "smoothing": 14 } } ] },
+    { "id": "shelves", "name": "Hit 3: shelves pulled off the head", "type": "effect",
+      "effects": [
+        { "id": "bars", "effect": "slices", "params": { "count": 10, "region": [0.5, 0.18, 0.42, 0.26], "bars": 0.55, "stack": 0.9, "maxShift": 170, "bias": 0.7, "minHeight": 16, "maxHeight": 30 } },
+        { "id": "left", "effect": "slices", "seed": 31, "params": { "count": 5, "region": [0.08, 0.24, 0.34, 0.1], "bars": 0, "stack": 0.9, "maxShift": 90, "bias": -0.7, "minHeight": 18, "maxHeight": 34, "outlineWidth": 1 } } ] },
+    { "id": "rot", "name": "Rot at the edges", "type": "effect",
+      "mask": { "shape": "ellipse", "cx": 0.5, "cy": 0.42, "rx": 0.42, "ry": 0.32, "invert": true, "feather": 60 },
+      "effects": [
+        { "id": "gaps", "effect": "tear", "params": { "coverage": 0.16, "scale": 420, "stretch": 2.6, "rim": 5 } },
+        { "id": "mosh", "effect": "mosh", "params": { "block": 16, "probability": 0.12, "reach": 4 }, "mask": { "shape": "noise", "scale": 140, "threshold": 0.66 } } ] },
+    { "id": "finish", "name": "Compression and grain", "type": "effect",
+      "effects": [
+        { "id": "j", "effect": "jpeg", "params": { "quality": 28 }, "amount": 0.55 },
+        { "id": "g", "effect": "grain", "params": { "amount": 0.35, "mute": 0.08 } } ] }
+  ]
+}
